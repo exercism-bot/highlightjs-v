@@ -1,0 +1,83 @@
+<span class="hljs-keyword">module</span> main
+
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">Team</span> {
+	name <span class="hljs-type">string</span>
+<span class="hljs-keyword">mut</span>:
+	won   <span class="hljs-type">int</span>
+	drawn <span class="hljs-type">int</span>
+	lost  <span class="hljs-type">int</span>
+}
+
+<span class="hljs-keyword">fn</span> (team <span class="hljs-type">Team</span>) <span class="hljs-title function_">matches_played</span>() <span class="hljs-type">int</span> {
+	<span class="hljs-keyword">return</span> team.won + team.drawn + team.lost
+}
+
+<span class="hljs-keyword">fn</span> (team <span class="hljs-type">Team</span>) <span class="hljs-title function_">points</span>() <span class="hljs-type">int</span> {
+	<span class="hljs-keyword">return</span> <span class="hljs-number">3</span> * team.won + team.drawn
+}
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">lookup</span>(<span class="hljs-keyword">mut</span> teams []<span class="hljs-type">Team</span>, name <span class="hljs-type">string</span>) <span class="hljs-type">int</span> {
+	n := teams.len
+	<span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> .. n {
+		<span class="hljs-keyword">if</span> teams[i].name == name {
+			<span class="hljs-keyword">return</span> i
+		}
+	}
+	teams &lt;&lt; <span class="hljs-type">Team</span>{
+		name: name
+	}
+	<span class="hljs-keyword">return</span> n
+}
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">compare_teams</span>(a &amp;<span class="hljs-type">Team</span>, b &amp;<span class="hljs-type">Team</span>) <span class="hljs-type">int</span> {
+	<span class="hljs-keyword">if</span> a.points() &gt; b.points() {
+		<span class="hljs-keyword">return</span> -<span class="hljs-number">1</span>
+	}
+	<span class="hljs-keyword">if</span> b.points() &gt; a.points() {
+		<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>
+	}
+	<span class="hljs-keyword">if</span> a.name &lt; b.name {
+		<span class="hljs-keyword">return</span> -<span class="hljs-number">1</span>
+	}
+	<span class="hljs-keyword">if</span> b.name &lt; a.name {
+		<span class="hljs-keyword">return</span> <span class="hljs-number">1</span>
+	}
+	<span class="hljs-keyword">return</span> <span class="hljs-number">0</span>
+}
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">tally</span>(rows <span class="hljs-type">string</span>) <span class="hljs-type">string</span> {
+	<span class="hljs-keyword">mut</span> teams := []<span class="hljs-type">Team</span>{}
+	<span class="hljs-keyword">for</span> row <span class="hljs-keyword">in</span> rows.split(<span class="hljs-string">&#x27;\n&#x27;</span>) {
+		<span class="hljs-keyword">if</span> row == <span class="hljs-string">&#x27;&#x27;</span> {
+			<span class="hljs-keyword">continue</span>
+		}
+
+		line := row.split(<span class="hljs-string">&#x27;;&#x27;</span>)
+		first := lookup(<span class="hljs-keyword">mut</span> teams, line[<span class="hljs-number">0</span>])
+		second := lookup(<span class="hljs-keyword">mut</span> teams, line[<span class="hljs-number">1</span>])
+		<span class="hljs-keyword">match</span> line[<span class="hljs-number">2</span>] {
+			<span class="hljs-string">&#x27;win&#x27;</span> {
+				teams[first].won = teams[first].won + <span class="hljs-number">1</span>
+				teams[second].lost = teams[second].lost + <span class="hljs-number">1</span>
+			}
+			<span class="hljs-string">&#x27;draw&#x27;</span> {
+				teams[first].drawn = teams[first].drawn + <span class="hljs-number">1</span>
+				teams[second].drawn = teams[second].drawn + <span class="hljs-number">1</span>
+			}
+			<span class="hljs-string">&#x27;loss&#x27;</span> {
+				teams[first].lost = teams[first].lost + <span class="hljs-number">1</span>
+				teams[second].won = teams[second].won + <span class="hljs-number">1</span>
+			}
+			<span class="hljs-keyword">else</span> {}
+		}
+	}
+	teams.sort_with_compare(compare_teams)
+
+	<span class="hljs-keyword">mut</span> result := []<span class="hljs-type">string</span>{cap: <span class="hljs-number">1</span> + teams.len}
+	result &lt;&lt; <span class="hljs-string">&#x27;Team                           | MP |  W |  D |  L |  P&#x27;</span>
+	<span class="hljs-keyword">for</span> team <span class="hljs-keyword">in</span> teams {
+		result &lt;&lt; <span class="hljs-string">&#x27;<span class="hljs-subst">${team.name:-<span class="hljs-number">31</span>}</span>|<span class="hljs-subst">${team.matches_played():<span class="hljs-number">3</span>}</span> |<span class="hljs-subst">${team.won:<span class="hljs-number">3</span>}</span> |<span class="hljs-subst">${team.drawn:<span class="hljs-number">3</span>}</span> |<span class="hljs-subst">${team.lost:<span class="hljs-number">3</span>}</span> |<span class="hljs-subst">${team.points():<span class="hljs-number">3</span>}</span>&#x27;</span>
+	}
+	<span class="hljs-keyword">assert</span> result.len == <span class="hljs-number">1</span> + teams.len
+	<span class="hljs-keyword">return</span> result.join(<span class="hljs-string">&#x27;\n&#x27;</span>)
+}

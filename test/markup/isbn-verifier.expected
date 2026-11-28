@@ -1,0 +1,53 @@
+<span class="hljs-keyword">module</span> main
+
+<span class="hljs-keyword">import</span> arrays { group, sum }
+<span class="hljs-keyword">import</span> regex { regex_opt }
+
+<span class="hljs-keyword">const</span> isbn_len = <span class="hljs-number">10</span>
+
+<span class="hljs-comment">/*
+	Using a regular expression, I now have two problems:
+
+	https://blog.codinghorror.com/regular-expressions-now-you-have-two-problems/
+
+	however, it solves two problems:
+	- length check
+	- character validation
+	*/</span>
+<span class="hljs-keyword">const</span> isbn_re = regex_opt(<span class="hljs-string">r&#x27;^\d{9}(\d|X)$&#x27;</span>) <span class="hljs-keyword">or</span> { <span class="hljs-built_in">panic</span>(<span class="hljs-string">&#x27;Invalid ISBN-10 regular expression&#x27;</span>) }
+<span class="hljs-keyword">const</span> weights = []<span class="hljs-type">int</span>{len: isbn_len, init: isbn_len - index} <span class="hljs-comment">// [10, 9, 8, ..., 1]</span>
+
+<span class="hljs-keyword">const</span> zero = <span class="hljs-type">int</span>(<span class="hljs-string">`0`</span>)
+
+<span class="hljs-comment">// convert single digit (`0`...`9`) to its integer equivalent.</span>
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">digit_to_int</span>(d <span class="hljs-type">u8</span>) <span class="hljs-type">int</span> {
+	<span class="hljs-keyword">assert</span> d.is_digit(), <span class="hljs-string">&#x27;&lt;<span class="hljs-subst">${d}</span>&gt; is not a valid digit&#x27;</span>
+	<span class="hljs-keyword">return</span> <span class="hljs-type">int</span>(d) - zero
+}
+
+<span class="hljs-comment">// is &#x27;isbn_10&#x27; a valid ISBN-10 code?</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">is_valid</span>(isbn_10 <span class="hljs-type">string</span>) <span class="hljs-type">bool</span> {
+	norm_isbn := isbn_10.replace(<span class="hljs-string">&#x27;-&#x27;</span>, <span class="hljs-string">&#x27;&#x27;</span>).trim_space()
+
+	<span class="hljs-keyword">if</span> !isbn_re.matches_string(norm_isbn) {
+		<span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+	}
+
+	check_idx := isbn_len - <span class="hljs-number">1</span>
+	<span class="hljs-keyword">mut</span> numbers := norm_isbn[..check_idx].bytes().map(digit_to_int(it))
+	check_num := norm_isbn[check_idx]
+
+	numbers &lt;&lt; <span class="hljs-keyword">match</span> check_num {
+		<span class="hljs-string">`X`</span> { <span class="hljs-number">10</span> }
+		<span class="hljs-keyword">else</span> { digit_to_int(check_num) }
+	}
+
+	<span class="hljs-keyword">if</span> total := sum(group[<span class="hljs-type">int</span>](numbers, weights).map(<span class="hljs-keyword">fn</span> (pair []<span class="hljs-type">int</span>) <span class="hljs-type">int</span> {
+		<span class="hljs-keyword">return</span> pair[<span class="hljs-number">0</span>] * pair[<span class="hljs-number">1</span>]
+	}))
+	{
+		<span class="hljs-keyword">return</span> total % <span class="hljs-number">11</span> == <span class="hljs-number">0</span>
+	}
+
+	<span class="hljs-keyword">return</span> <span class="hljs-literal">false</span>
+}

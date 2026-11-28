@@ -1,0 +1,88 @@
+<span class="hljs-meta">#!/usr/bin/env -S v run</span>
+<span class="hljs-keyword">module</span> main
+
+<span class="hljs-keyword">import</span> math { abs }
+<span class="hljs-keyword">import</span> strings
+
+<span class="hljs-meta">#flag -lm</span>
+
+<span class="hljs-comment">/* Block comments <span class="hljs-comment">/* nest */</span> in V. */</span>
+<span class="hljs-comment">// A line comment.</span>
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">const</span> max_size = <span class="hljs-number">1_000</span>
+
+<span class="hljs-meta">@[heap]</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">struct</span> <span class="hljs-title class_">Stack</span>[<span class="hljs-type">T</span>] {
+<span class="hljs-keyword">mut</span>:
+	items []<span class="hljs-type">T</span>
+<span class="hljs-keyword">pub</span>:
+	name  <span class="hljs-type">string</span> <span class="hljs-meta">@[required]</span>
+}
+
+<span class="hljs-keyword">enum</span> <span class="hljs-title class_">Colour</span> {
+	red
+	green
+}
+
+<span class="hljs-keyword">type</span> <span class="hljs-title class_">Number</span> = <span class="hljs-type">int</span> | <span class="hljs-type">f64</span>
+
+<span class="hljs-keyword">interface</span> <span class="hljs-title class_">Shape</span> {
+	area() <span class="hljs-type">f64</span>
+}
+
+<span class="hljs-keyword">fn</span> (<span class="hljs-keyword">mut</span> s <span class="hljs-type">Stack</span>[<span class="hljs-type">T</span>]) <span class="hljs-title function_">push</span>[<span class="hljs-type">T</span>](item <span class="hljs-type">T</span>) {
+	s.items &lt;&lt; item
+}
+
+<span class="hljs-keyword">fn</span> (s <span class="hljs-type">Stack</span>[<span class="hljs-type">T</span>]) <span class="hljs-title function_">len</span>() <span class="hljs-type">int</span> {
+	<span class="hljs-keyword">return</span> s.items.len
+}
+
+<span class="hljs-keyword">fn</span> (s <span class="hljs-type">Set</span>) <span class="hljs-title function_">@union</span>(other <span class="hljs-type">Set</span>) <span class="hljs-type">Set</span> {
+	<span class="hljs-keyword">return</span> s
+}
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">divide</span>(a <span class="hljs-type">f64</span>, b <span class="hljs-type">f64</span>) !<span class="hljs-type">f64</span> {
+	<span class="hljs-keyword">if</span> b == <span class="hljs-number">0</span> {
+		<span class="hljs-keyword">return</span> <span class="hljs-built_in">error</span>(<span class="hljs-string">&#x27;cannot divide <span class="hljs-subst">${a}</span> by zero&#x27;</span>)
+	}
+	<span class="hljs-keyword">return</span> a / b
+}
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">main</span>() {
+	numbers := [<span class="hljs-number">0</span>, <span class="hljs-number">1.5</span>, <span class="hljs-number">2e10</span>, <span class="hljs-number">3.25e-2</span>, <span class="hljs-number">0x1F</span>, <span class="hljs-number">0o17</span>, <span class="hljs-number">0b1010</span>, <span class="hljs-number">1_000_000</span>]
+	runes := [<span class="hljs-string">`a`</span>, <span class="hljs-string">`\n`</span>, <span class="hljs-string">`\``</span>, <span class="hljs-string">`\u00e9`</span>]
+	text := <span class="hljs-string">&#x27;tab\there &quot;double&quot; and \&#x27;single\&#x27; <span class="hljs-subst">$name</span> <span class="hljs-subst">${numbers.len:<span class="hljs-number">5</span>}</span>&#x27;</span>
+	raw := <span class="hljs-string">r&#x27;C:\no\escapes\${here}&#x27;</span>
+	cstr := <span class="hljs-string">c&#x27;hello&#x27;</span>
+	scores := <span class="hljs-type">map</span>[<span class="hljs-type">string</span>]<span class="hljs-type">int</span>{}
+	doubled := numbers.map(it * <span class="hljs-number">2</span>).filter(it &gt; <span class="hljs-number">0</span>)
+	<span class="hljs-keyword">for</span> i <span class="hljs-keyword">in</span> <span class="hljs-number">0</span> .. <span class="hljs-number">10</span> {
+		<span class="hljs-built_in">println</span>(i)
+	}
+	<span class="hljs-keyword">mut</span> colour := <span class="hljs-type">Colour</span>.red
+	colour = .green
+	result := divide(<span class="hljs-number">1</span>, <span class="hljs-number">0</span>) <span class="hljs-keyword">or</span> { <span class="hljs-number">0</span> }
+	x := <span class="hljs-keyword">match</span> colour {
+		.red { <span class="hljs-string">&#x27;red&#x27;</span> }
+		.green { <span class="hljs-string">&#x27;green&#x27;</span> }
+	}
+	<span class="hljs-keyword">if</span> x !<span class="hljs-keyword">in</span> [<span class="hljs-string">&#x27;red&#x27;</span>, <span class="hljs-string">&#x27;green&#x27;</span>] &amp;&amp; colour <span class="hljs-keyword">is</span> <span class="hljs-type">Colour</span> {
+		<span class="hljs-built_in">eprintln</span>(<span class="hljs-string">&#x27;<span class="hljs-subst">${<span class="hljs-variable language_">@FN</span>}</span>: <span class="hljs-subst">${<span class="hljs-built_in">typeof</span>(x).name}</span>&#x27;</span>)
+	}
+	<span class="hljs-keyword">$if</span> debug {
+		<span class="hljs-built_in">dump</span>(x)
+	} <span class="hljs-keyword">$else</span> {
+		<span class="hljs-built_in">println</span>(<span class="hljs-built_in">sizeof</span>(<span class="hljs-type">int</span>))
+	}
+	ptr := <span class="hljs-keyword">unsafe</span> { <span class="hljs-literal">nil</span> }
+	ok := <span class="hljs-literal">none</span>
+	add := <span class="hljs-keyword">fn</span> (a <span class="hljs-type">int</span>, b <span class="hljs-type">int</span>) <span class="hljs-type">int</span> {
+		<span class="hljs-keyword">return</span> a + b
+	}
+	<span class="hljs-keyword">shared</span> counter := <span class="hljs-number">0</span>
+	t := <span class="hljs-keyword">spawn</span> worker(numbers[<span class="hljs-number">1</span>..<span class="hljs-number">3</span>])
+	<span class="hljs-keyword">defer</span> {
+		<span class="hljs-built_in">exit</span>(<span class="hljs-number">0</span>)
+	}
+}

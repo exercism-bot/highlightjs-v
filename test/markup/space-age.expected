@@ -1,0 +1,25 @@
+<span class="hljs-keyword">module</span> main
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">earth_years</span>(seconds <span class="hljs-type">f64</span>) <span class="hljs-type">f64</span> {
+	<span class="hljs-keyword">return</span> seconds / <span class="hljs-number">31557600</span>
+}
+
+<span class="hljs-keyword">fn</span> <span class="hljs-title function_">age</span>(seconds <span class="hljs-type">f64</span>, planet <span class="hljs-type">string</span>) !<span class="hljs-type">f64</span> {
+	orbital_period := <span class="hljs-keyword">match</span> planet {
+		<span class="hljs-string">&#x27;Mercury&#x27;</span> { <span class="hljs-number">0.2408467</span> }
+		<span class="hljs-string">&#x27;Venus&#x27;</span> { <span class="hljs-number">0.61519726</span> }
+		<span class="hljs-string">&#x27;Earth&#x27;</span> { <span class="hljs-number">1.0</span> }
+		<span class="hljs-string">&#x27;Mars&#x27;</span> { <span class="hljs-number">1.8808158</span> }
+		<span class="hljs-string">&#x27;Jupiter&#x27;</span> { <span class="hljs-number">11.862615</span> }
+		<span class="hljs-string">&#x27;Saturn&#x27;</span> { <span class="hljs-number">29.447498</span> }
+		<span class="hljs-string">&#x27;Uranus&#x27;</span> { <span class="hljs-number">84.016846</span> }
+		<span class="hljs-string">&#x27;Neptune&#x27;</span> { <span class="hljs-number">164.79132</span> }
+		<span class="hljs-keyword">else</span> { -<span class="hljs-number">1</span> }
+	}
+
+	planet_age := earth_years(seconds) / orbital_period
+	<span class="hljs-keyword">if</span> planet_age &lt; <span class="hljs-number">0</span> {
+		<span class="hljs-keyword">return</span> <span class="hljs-built_in">error</span>(<span class="hljs-string">&#x27;<span class="hljs-subst">$planet</span> is not a valid planet&#x27;</span>)
+	}
+	<span class="hljs-keyword">return</span> planet_age
+}

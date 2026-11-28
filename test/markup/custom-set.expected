@@ -1,0 +1,59 @@
+<span class="hljs-keyword">module</span> main
+
+<span class="hljs-keyword">import</span> arrays { append, distinct, map_of_counts }
+
+<span class="hljs-comment">/*
+Why don&#x27;t use a map?
+According to the documentation, keys must be either a string, rune,
+integer, float or voidptr.
+*/</span>
+<span class="hljs-keyword">struct</span> <span class="hljs-title class_">CustomSet</span>[<span class="hljs-type">T</span>] {
+<span class="hljs-keyword">mut</span>:
+	items []<span class="hljs-type">T</span>
+}
+
+<span class="hljs-comment">// build a new CustomSet</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> <span class="hljs-title function_">CustomSet.new</span>[<span class="hljs-type">T</span>](elements []<span class="hljs-type">T</span>) <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>] {
+	<span class="hljs-keyword">return</span> <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]{
+		items: distinct(elements)
+	}
+}
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> (<span class="hljs-keyword">mut</span> s <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-title function_">add</span>[<span class="hljs-type">T</span>](element <span class="hljs-type">T</span>) {
+	<span class="hljs-keyword">if</span> element !<span class="hljs-keyword">in</span> s.items {
+		s.items &lt;&lt; element
+	}
+}
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> (s <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-title function_">contains</span>[<span class="hljs-type">T</span>](element <span class="hljs-type">T</span>) <span class="hljs-type">bool</span> {
+	<span class="hljs-keyword">return</span> element <span class="hljs-keyword">in</span> s.items
+}
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> (s <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-title function_">equal</span>[<span class="hljs-type">T</span>](other <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-type">bool</span> {
+	<span class="hljs-keyword">return</span> map_of_counts(s.items) == map_of_counts(other.items)
+}
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> (s <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-title function_">is_empty</span>[<span class="hljs-type">T</span>]() <span class="hljs-type">bool</span> {
+	<span class="hljs-keyword">return</span> s.items.len == <span class="hljs-number">0</span>
+}
+
+<span class="hljs-comment">// @union to avoid conflict with reserved word &#x27;union&#x27;</span>
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> (s <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-title function_">@union</span>(other <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>] {
+	<span class="hljs-keyword">return</span> <span class="hljs-type">CustomSet</span>.new[<span class="hljs-type">T</span>](append(s.items, other.items))
+}
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> (s <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-title function_">intersection</span>(other <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>] {
+	<span class="hljs-keyword">return</span> <span class="hljs-type">CustomSet</span>.new[<span class="hljs-type">T</span>](other.items.filter(it <span class="hljs-keyword">in</span> s.items))
+}
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> (s <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-title function_">difference</span>[<span class="hljs-type">T</span>](other <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>] {
+	<span class="hljs-keyword">return</span> <span class="hljs-type">CustomSet</span>.new[<span class="hljs-type">T</span>](s.items.filter(!other.contains(it)))
+}
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> (s <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-title function_">is_subset</span>[<span class="hljs-type">T</span>](other <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-type">bool</span> {
+	<span class="hljs-keyword">return</span> s.intersection(other).equal(s)
+}
+
+<span class="hljs-keyword">pub</span> <span class="hljs-keyword">fn</span> (s <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-title function_">is_disjoint</span>[<span class="hljs-type">T</span>](other <span class="hljs-type">CustomSet</span>[<span class="hljs-type">T</span>]) <span class="hljs-type">bool</span> {
+	<span class="hljs-keyword">return</span> s.intersection(other).is_empty()
+}
